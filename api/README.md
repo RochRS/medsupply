@@ -152,6 +152,7 @@ FRONTEND_URL=https://your-web.up.railway.app
 |--------------|------|-------------|
 | `/api/auth/*` | Public | Login, logout, session (Better Auth) |
 | `/api/sessions/*` | Mixed | Current user session |
+| `/api/settings` | Mixed | App name (public read, admin update) |
 | `/api/items` | Protected | Inventory |
 | `/api/requests` | Protected | Supply requests |
 | `/api/users` | Protected | User admin |
