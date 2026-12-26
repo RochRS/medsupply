@@ -18,6 +18,7 @@ import { history } from "./routes/history.js";
 import { users } from "./routes/users.js";
 import { notifications } from "./routes/notifications.js";
 import { session } from "./routes/session.js";
+import { ai } from "./ai/ai.route.js";
 
 // Auth
 import { auth } from "./auth/auth.js";
@@ -59,6 +60,7 @@ api.get("/", async (c) => {
       users: "/api/users",
       notifications: "/api/notifications",
       sessions: "/api/sessions",
+      ai: "/api/ai/*",
     },
   });
 });
@@ -104,6 +106,7 @@ mountProtected("/statistics", statistics);
 mountProtected("/history", history);
 mountProtected("/users", users);
 mountProtected("/notifications", notifications);
+mountProtected("/ai", ai);
 
 app.route("/", api);
 
