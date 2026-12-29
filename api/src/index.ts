@@ -19,6 +19,7 @@ import { users } from "./routes/users.js";
 import { notifications } from "./routes/notifications.js";
 import { session } from "./routes/session.js";
 import { ai } from "./ai/ai.route.js";
+import { aiSearch } from "./ai/search.route.js";
 
 // Auth
 import { auth } from "./auth/auth.js";
@@ -107,6 +108,7 @@ mountProtected("/history", history);
 mountProtected("/users", users);
 mountProtected("/notifications", notifications);
 mountProtected("/ai", ai);
+mountProtected("/ai-search", aiSearch);
 
 app.route("/", api);
 
