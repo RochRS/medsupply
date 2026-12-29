@@ -22,7 +22,7 @@ const answerSchema = z.object({
 
 export const aiSearch = new Hono<AppEnv>();
 
-aiSearch.use("*", requireRole(ROLE_NAMES.VERPLEGING, ROLE_NAMES.ADMIN));
+aiSearch.use("*", requireRole(ROLE_NAMES.VERPLEGING, ROLE_NAMES.VERPLEGING));
 
 aiSearch.post("/", async (c) => {
   const body = bodySchema.safeParse(await c.req.json().catch(() => null));
