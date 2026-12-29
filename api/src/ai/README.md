@@ -44,10 +44,12 @@ For example, 100 orders in one day become one line for the AI:
 | | `POST /api/ai/suggestions` | `POST /api/ai/history` |
 | --- | --- | --- |
 | Question | What needs attention now? | What does the past show, and what comes next? |
-| The AI gets | One line per item: stock, demand, waiting requests, days left, next expiry date | Totals for the last 14 days and up to 26 weeks, the top 10 items, all categories |
+| The AI gets | One line per item: stock, demand, waiting requests, days left, next expiry date, last expired date | Totals for the last 14 days and up to 26 weeks, the top 10 items, all categories |
 | You get back | Summary and suggestions | Summary, trends, suggestions, a 4-week forecast and the figures |
 
 Both need a login as admin or apotheker, and neither needs a request body.
+
+An expired delivery is a reason to check the shelf. The database does not record how much of a delivery is left.
 
 ## Limits we built in
 

@@ -1,4 +1,4 @@
-import { eq, gte, min, sql } from "drizzle-orm";
+import { eq, gte, lt, sql } from "drizzle-orm";
 import { db } from "../database/database.js";
 import {
   categories,
@@ -21,6 +21,8 @@ export type StockItem = {
   urgentWaiting: number;
   daysOfStockLeft: number | null;
   nextExpiryDate: string | null;
+  /** Latest expiry date that has passed. How much of that delivery is left is not recorded. */
+  lastExpiredDate: string | null;
 };
 
 /** Read stock, recent demand and expiry dates. Items that run out first come first. */
@@ -30,6 +32,7 @@ export async function getStockData(): Promise<StockItem[]> {
   usageStart.setDate(usageStart.getDate() - USAGE_DAYS);
 
   const amount = request.requestedAmount;
+  const expiry = shipments.experationDate;
   const isWaiting = sql`${request.status} = 'open' and not ${request.isCompleted}`;
 
   const [itemRows, demandRows, expiryRows] = await Promise.all([
@@ -52,14 +55,17 @@ export async function getStockData(): Promise<StockItem[]> {
       .from(request)
       .groupBy(request.itemId),
     db
-      .select({ itemId: shipments.itemId, expiry: min(shipments.experationDate) })
+      .select({
+        itemId: shipments.itemId,
+        next: sql<string | null>`(min(${expiry}) filter (where ${gte(expiry, now)}))::date::text`,
+        lastExpired: sql<string | null>`(max(${expiry}) filter (where ${lt(expiry, now)}))::date::text`,
+      })
       .from(shipments)
-      .where(gte(shipments.experationDate, now))
       .groupBy(shipments.itemId),
   ]);
 
   const demandByItem = new Map(demandRows.map((row) => [row.itemId, row]));
-  const expiryByItem = new Map(expiryRows.map((row) => [row.itemId, row.expiry]));
+  const expiryByItem = new Map(expiryRows.map((row) => [row.itemId, row]));
 
   const stock = itemRows.map((item) => {
     const demand = demandByItem.get(item.itemId);
@@ -72,8 +78,8 @@ export async function getStockData(): Promise<StockItem[]> {
       urgentWaiting: demand?.urgent ?? 0,
       daysOfStockLeft:
         recent > 0 ? Math.floor((item.inStock * USAGE_DAYS) / recent) : null,
-      nextExpiryDate:
-        expiryByItem.get(item.itemId)?.toISOString().slice(0, 10) ?? null,
+      nextExpiryDate: expiryByItem.get(item.itemId)?.next ?? null,
+      lastExpiredDate: expiryByItem.get(item.itemId)?.lastExpired ?? null,
     };
   });
 

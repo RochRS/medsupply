@@ -18,6 +18,7 @@ const stock: StockItem[] = [
     urgentWaiting: 25,
     daysOfStockLeft: 4,
     nextExpiryDate: null,
+    lastExpiredDate: "2026-01-31",
   },
 ];
 
