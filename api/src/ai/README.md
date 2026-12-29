@@ -48,6 +48,7 @@ For example, 100 orders in one day become one line for the AI:
 | You get back | Summary and suggestions | Summary, trends, suggestions, a 4-week forecast and the figures |
 
 Both need a login as admin or apotheker, and neither needs a request body.
+The AI writes its texts in Dutch. The field names and priorities stay in English.
 
 An expired delivery is a reason to check the shelf. The database does not record how much of a delivery is left.
 
