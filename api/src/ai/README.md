@@ -39,7 +39,7 @@ For example, 100 orders in one day become one line for the AI:
 { "from": "2026-12-25", "orders": 100, "units": 650, "urgentOrders": 10, "largestOrder": 8 }
 ```
 
-## The two endpoints
+## The advice endpoints
 
 | | `POST /api/ai/suggestions` | `POST /api/ai/history` |
 | --- | --- | --- |
@@ -51,6 +51,29 @@ Both need a login as admin or apotheker, and neither needs a request body.
 The AI writes its texts in Dutch. The field names and priorities stay in English.
 
 An expired delivery is a reason to check the shelf. The database does not record how much of a delivery is left.
+
+## Search and questions
+
+| | `GET /api/ai/search?q=` | `POST /api/ai/question` |
+| --- | --- | --- |
+| Uses the AI | No, so it is free and needs no key | Yes |
+| You send | `q`: a word or a question | `question`: the question |
+| What it reads | At most 8 items that match the text | The same items, or a short overview when no item matches |
+| You get back | The period and the figures per item | An answer, the period and the items it is based on |
+
+The text is 3 to 300 characters. Both also accept `from` and `to` (such as `2026-12-31`, both included).
+Without dates the period is the last 4 weeks. The figures also show the same number of days before the period.
+
+## Charts
+
+The web app draws the charts (`ai-charts.tsx`) from figures of the database, which the endpoints send along with the answer. The AI does not make them, so they cost no tokens. Only the dashed forecast bars are an estimate of the AI.
+
+## In the web app
+
+For admin and apotheker only:
+
+- **The whole picture** (`ai-overview.tsx`): trends, forecast and stock advice at the top of the history and statistics pages. An answer is made after a click and then shown on both pages.
+- **Floating window** (`ai-assistant.tsx`): a question about a chosen period, on every page. Search runs while typing. The same question is not sent again within 10 minutes.
 
 ## Limits we built in
 
@@ -81,8 +104,10 @@ Other providers work too if they offer the same chat completions API. Every call
 
 | Status | Error | Meaning |
 | --- | --- | --- |
+| 400 | `INVALID_SEARCH`, `INVALID_QUESTION` | The text is not 3 to 300 characters, or the period is not valid |
 | 401 | `AUTHENTICATION_REQUIRED` | Not logged in |
 | 403 | `INSUFFICIENT_ROLE` | Not an admin or apotheker |
+| 500 | `SEARCH_FAILED` | Searching the history failed, see the API log |
 | 502 | `AI_REQUEST_FAILED` | Reading the data or asking the AI failed, see the API log |
 | 503 | `AI_NOT_CONFIGURED` | `AI_API_KEY` is empty |
 
@@ -90,16 +115,16 @@ Other providers work too if they offer the same chat completions API. Every call
 
 | File | What it does |
 | --- | --- |
-| `ai.route.ts` | The two endpoints |
+| `ai.route.ts` | The endpoints |
 | `stock-data.ts` | Reads the current stock |
 | `history-data.ts` | Adds up the request history |
+| `item-history.ts` | Finds the items a text is about, with their history |
 | `advice.ts` | The instructions for the AI and the checks on its answer |
 | `ai-client.ts` | Sends the request to the AI provider |
 
-To remove the feature, delete this folder, `src/test/ai-advice.test.ts` and the `ai` lines in `src/index.ts`.
+To remove the feature, delete this folder, `src/test/ai-advice.test.ts`, the `ai` lines in `src/index.ts`, and `AiAssistant` and `AiOverview` in the web app.
 
 ## Not built yet
 
-- A button or page in the web app
-- History for one item or category
+- Follow-up questions: every question stands on its own
 - Letting the AI ask for more detail by itself
