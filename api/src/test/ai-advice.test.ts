@@ -1,8 +1,9 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { explainHistory, suggestStockActions } from "../ai/advice.js";
+import { answerQuestion, explainHistory, suggestStockActions } from "../ai/advice.js";
 import { readAiConfig } from "../ai/ai-client.js";
 import type { HistoryFigures } from "../ai/history-data.js";
+import { matchItems } from "../ai/item-history.js";
 import type { StockItem } from "../ai/stock-data.js";
 
 // A local server plays the AI provider, so these tests need no key or internet
@@ -151,6 +152,62 @@ describe("explainHistory", () => {
   it("rejects a forecast outside its own limits", async () => {
     answerWithForecast(420, 300);
     await expect(explainHistory(history(8), config())).rejects.toThrow();
+  });
+});
+
+describe("answerQuestion", () => {
+  it("sends the question with only the period and the matching items", async () => {
+    answer = { status: 200, content: JSON.stringify({ answer: "12 stuks" }) };
+    const items = [
+      {
+        itemName: "Paracetamol 500mg",
+        category: "Medications",
+        inStock: 75,
+        waitingForApproval: 0,
+        unitsInPeriod: 12,
+        unitsInPeriodBefore: 0,
+        requestsInPeriod: 2,
+        urgentRequestsInPeriod: 0,
+        unitsPerWeek: [4, 8],
+        lastRequestedOn: "2026-01-31",
+        lastDeliveredOn: null,
+      },
+    ];
+
+    const data = {
+      period: { from: "2026-01-04", to: "2026-01-31" },
+      historyStartsOn: "2025-08-01",
+      items,
+    };
+
+    expect(await answerQuestion("Hoeveel paracetamol?", data, config())).toEqual({
+      answer: "12 stuks",
+    });
+    expect(JSON.parse(JSON.parse(received.body).messages[1].content)).toEqual({
+      question: "Hoeveel paracetamol?",
+      ...data,
+    });
+  });
+});
+
+describe("matchItems", () => {
+  const list = [
+    { itemName: "Paracetamol 500mg", description: "Tabletten", category: "Medications" },
+    { itemName: "Metformine 500mg", description: "Tabletten", category: "Medications" },
+    { itemName: "Surgical Face Masks", description: "Chirurgische maskers, 50 stuks", category: "PPE" },
+    { itemName: "Nitrile Gloves", description: "Nitril handschoenen, 100 stuks", category: "PPE" },
+  ];
+  const namesFor = (text: string) => matchItems(text, list).map((item) => item.itemName);
+
+  it.each([
+    ["Hoeveel paracetamol is er deze maand gevraagd?", ["Paracetamol 500mg"]],
+    ["paracetamol 500mg", ["Paracetamol 500mg"]],
+    ["handschoen", ["Nitrile Gloves"]],
+    ["Zijn er genoeg maskers?", ["Surgical Face Masks"]],
+    ["500mg", ["Paracetamol 500mg", "Metformine 500mg"]],
+    ["Hoeveel stuks zijn er vandaag gevraagd met spoed?", []],
+  ])("finds the items for: %s", (text, expected) => {
+    expect(namesFor(text)).toEqual(expected);
   });
 });
 
