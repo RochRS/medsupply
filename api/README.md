@@ -159,6 +159,10 @@ FRONTEND_URL=https://your-web.up.railway.app
 | `/api/statistics` | Protected | Dashboard stats |
 | `/api/history` | Protected | Activity history |
 | `/api/notifications` | Protected | Pickup notifications |
+| `/api/ai/suggestions` | Admin, apotheker | AI advice on the current stock |
+| `/api/ai/history` | Admin, apotheker | AI reading of the request history, with a forecast |
+
+The AI routes are off until `AI_API_KEY` is set. See [AI advice](src/ai/README.md) for how they work, with a diagram.
 
 ---
 

@@ -20,6 +20,7 @@ import { signOut, useSession } from "@/lib/auth-client";
 import { useCart } from "@/lib/cart";
 import { roleLabel, useAppUser, type AppRole } from "@/lib/roles";
 import { useAppSettings } from "@/lib/app-settings";
+import { AiAssistant } from "@/components/global/ai-assistant";
 import { NotificationBell } from "@/components/global/notification-bell";
 import { ThemeToggle } from "@/components/global/theme-toggle";
 import logo from "@/assets/rkz-logo.png";
@@ -272,7 +273,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { productCount } = useCart();
-  const { role } = useAppUser();
+  const { role, isApotheker } = useAppUser();
   const { appName } = useAppSettings();
   const canRequest = role === "verpleging";
   const homeTo = role === "verpleging" ? "/inventory" : "/dashboard";
@@ -351,6 +352,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <div className="min-h-0 flex-1">{children}</div>
       </div>
+
+      {isApotheker ? <AiAssistant /> : null}
     </div>
   );
 }

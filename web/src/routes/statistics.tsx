@@ -8,6 +8,7 @@ import {
   UsageSection,
   AverageStorageTimePerItem,
 } from "../module/statistics-module.tsx";
+import { AiOverview } from "@/components/global/ai-overview";
 
 export const Route = createFileRoute("/statistics")({
   component: RouteComponent,
@@ -25,6 +26,8 @@ function RouteComponent() {
             Overzicht van voorraad, gebruik en opslagtijd
           </p>
         </header>
+
+        <AiOverview />
 
         <StatisticsProvider>
           <KeyStatistics />

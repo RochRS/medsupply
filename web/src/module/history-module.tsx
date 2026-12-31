@@ -10,6 +10,7 @@ import {
   TableRow,
 } from "../components/ui/table";
 import { apiClient } from "../config/api";
+import { AiOverview } from "@/components/global/ai-overview";
 import { LoadingSpinner } from "../components/global/loading-spinner";
 import { cn } from "../lib/utils";
 
@@ -190,6 +191,8 @@ export function HistoryDisplay() {
           Overzicht van aanvragen en leveringen
         </p>
       </div>
+
+      <AiOverview />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {[
